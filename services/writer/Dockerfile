@@ -1,6 +1,5 @@
 FROM python:3.9
 WORKDIR /app
-ADD . /app
+COPY . .
 EXPOSE 8081
-CMD ["python"]
-ENTRYPOINT ["main.py"]
+ENTRYPOINT ["python","main.py"]
