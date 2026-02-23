@@ -10,19 +10,59 @@ services:
   reader:
     build: services/reader
     ports:
-      - "8081:8081"
+      - "8080:8080"
     networks:
       - frontend
   writer:
     build: services/writer
     ports:
-      - "8080:8080"
+      - "8081:8081"
     networks:
       - backend
   redis:
     image: "redis:alpine"
     networks:
+      - frontend
       - backend
+  observer:
+    build: services/observer
+    ports:
+      - "9100:9100"
+    depends_on:
+      - tempo
+    networks:
+      - backend
+      - frontend
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    networks:
+      - frontend
+      - backend
+  tempo:
+    image: grafana/tempo:latest
+    command: [ "-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./tempo.yml:/etc/tempo.yaml
+    ports:
+      - "4318:4318"
+      - "3200:3200"
+    networks:
+      - backend
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+      - tempo
+    networks:
+      - frontend
+      - backend
+
 
 networks:
   backend:

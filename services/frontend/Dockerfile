@@ -1,6 +1,7 @@
 FROM node:latest
 WORKDIR /app
-ADD . .
-RUN npm install -g serve
+COPY package*.json ./
+RUN npm install 
+COPY . .
 EXPOSE 5000
-CMD "serve"
+CMD ["npm", "start", "--", "-l", "5000", "-s"]
